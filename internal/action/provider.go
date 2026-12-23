@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/YianAndCode/tipsy/internal/core"
 	"github.com/YianAndCode/tipsy/internal/utils"
 )
 
@@ -58,7 +57,7 @@ func (e *providerError) Unwrap() error {
 }
 
 // updateProvider 在 provider.go 的 import 块和 wire.NewSet 中注册新组件。
-func updateProvider(providerPath, projectName, componentName string, componentType core.ComponentType) error {
+func updateProvider(providerPath, projectName, componentType, componentName, constructorName string) error {
 	providerContent, err := os.ReadFile(providerPath)
 	if err != nil {
 		return &providerError{kind: providerReadError, err: err}
@@ -89,7 +88,7 @@ func updateProvider(providerPath, projectName, componentName string, componentTy
 		if strings.Contains(line, "wire.NewSet(") {
 			for j := i + 1; j < len(lines); j++ {
 				if strings.Contains(lines[j], ")") {
-					newProvider := fmt.Sprintf("\t%s.%s,", utils.ToSnakeCase(componentName), core.GetProviderConstructorName(componentName, componentType))
+					newProvider := fmt.Sprintf("\t%s.%s,", utils.ToSnakeCase(componentName), constructorName)
 					lines = append(lines[:j], append([]string{newProvider}, lines[j:]...)...)
 					break
 				}

@@ -17,11 +17,11 @@ func scaffoldProject(t *testing.T) string {
 	return workDir
 }
 
-func TestNewComponentActionEntity(t *testing.T) {
+func TestGenerateEntityAction(t *testing.T) {
 	workDir := scaffoldProject(t)
 	deps, buf := testDeps(t, workDir)
 
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "entity", Name: "order"})
+	err := NewGenerateEntityAction(deps).Execute(GenerateComponentInput{Name: "order"})
 	if err != nil {
 		t.Fatalf("Execute() error = %v", err)
 	}
@@ -40,11 +40,11 @@ func TestNewComponentActionEntity(t *testing.T) {
 	}
 }
 
-func TestNewComponentActionRepoUpdatesProvider(t *testing.T) {
+func TestGenerateRepoActionUpdatesProvider(t *testing.T) {
 	workDir := scaffoldProject(t)
 	deps, buf := testDeps(t, workDir)
 
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "repo", Name: "Order"})
+	err := NewGenerateRepoAction(deps).Execute(GenerateComponentInput{Name: "Order"})
 	if err != nil {
 		t.Fatalf("Execute() error = %v", err)
 	}
@@ -69,11 +69,11 @@ func TestNewComponentActionRepoUpdatesProvider(t *testing.T) {
 	}
 }
 
-func TestNewComponentActionControllerCreatesDTO(t *testing.T) {
+func TestGenerateControllerActionCreatesDTO(t *testing.T) {
 	workDir := scaffoldProject(t)
 	deps, _ := testDeps(t, workDir)
 
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "controller", Name: "Invoice"})
+	err := NewGenerateControllerAction(deps).Execute(GenerateComponentInput{Name: "Invoice"})
 	if err != nil {
 		t.Fatalf("Execute() error = %v", err)
 	}
@@ -83,9 +83,16 @@ func TestNewComponentActionControllerCreatesDTO(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(workDir, "internal", "controller", "dto", "invoice.go")); err != nil {
 		t.Fatal(err)
 	}
+	provider, err := os.ReadFile(filepath.Join(workDir, "internal", "controller", "provider.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(provider), "invoice.NewInvoiceController,") {
+		t.Errorf("provider missing constructor:\n%s", provider)
+	}
 }
 
-func TestNewComponentActionControllerSkipsExistingDTO(t *testing.T) {
+func TestGenerateControllerActionSkipsExistingDTO(t *testing.T) {
 	workDir := scaffoldProject(t)
 	dtoPath := filepath.Join(workDir, "internal", "controller", "dto", "invoice.go")
 	if err := os.WriteFile(dtoPath, []byte("package dto\n"), 0644); err != nil {
@@ -93,7 +100,7 @@ func TestNewComponentActionControllerSkipsExistingDTO(t *testing.T) {
 	}
 	deps, buf := testDeps(t, workDir)
 
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "controller", Name: "Invoice"})
+	err := NewGenerateControllerAction(deps).Execute(GenerateComponentInput{Name: "Invoice"})
 	if err != nil {
 		t.Fatalf("Execute() error = %v", err)
 	}
@@ -102,19 +109,18 @@ func TestNewComponentActionControllerSkipsExistingDTO(t *testing.T) {
 	}
 }
 
-func TestNewComponentActionMiddlewareAndService(t *testing.T) {
+func TestGenerateMiddlewareAndServiceActions(t *testing.T) {
 	workDir := scaffoldProject(t)
 	deps, _ := testDeps(t, workDir)
-	act := NewNewComponentAction(deps)
 
-	if err := act.Execute(NewComponentInput{Type: "middleware", Name: "Cors"}); err != nil {
+	if err := NewGenerateMiddlewareAction(deps).Execute(GenerateComponentInput{Name: "Cors"}); err != nil {
 		t.Fatalf("middleware: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(workDir, "internal", "middleware", "cors", "cors_middleware.go")); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := act.Execute(NewComponentInput{Type: "service", Name: "Payment"}); err != nil {
+	if err := NewGenerateServiceAction(deps).Execute(GenerateComponentInput{Name: "Payment"}); err != nil {
 		t.Fatalf("service: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(workDir, "internal", "service", "payment", "payment_service.go")); err != nil {
@@ -122,25 +128,11 @@ func TestNewComponentActionMiddlewareAndService(t *testing.T) {
 	}
 }
 
-func TestNewComponentActionInvalidType(t *testing.T) {
+func TestGenerateComponentEmptyName(t *testing.T) {
 	workDir := scaffoldProject(t)
 	deps, buf := testDeps(t, workDir)
 
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "foo", Name: "User"})
-	if err != ErrReported {
-		t.Fatalf("Execute() error = %v, want ErrReported", err)
-	}
-	want := "Error: unsupported component type 'foo'. Supported types are: entity, repo, controller, middleware, service\n"
-	if buf.String() != want {
-		t.Errorf("stdout = %q, want %q", buf.String(), want)
-	}
-}
-
-func TestNewComponentActionEmptyName(t *testing.T) {
-	workDir := scaffoldProject(t)
-	deps, buf := testDeps(t, workDir)
-
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "entity", Name: ""})
+	err := NewGenerateEntityAction(deps).Execute(GenerateComponentInput{Name: ""})
 	if err != ErrReported {
 		t.Fatalf("Execute() error = %v, want ErrReported", err)
 	}
@@ -149,11 +141,11 @@ func TestNewComponentActionEmptyName(t *testing.T) {
 	}
 }
 
-func TestNewComponentActionMissingEnv(t *testing.T) {
+func TestGenerateComponentMissingEnv(t *testing.T) {
 	workDir := t.TempDir()
 	deps, buf := testDeps(t, workDir)
 
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "entity", Name: "User"})
+	err := NewGenerateEntityAction(deps).Execute(GenerateComponentInput{Name: "User"})
 	if err != ErrReported {
 		t.Fatalf("Execute() error = %v, want ErrReported", err)
 	}
@@ -166,14 +158,14 @@ func TestNewComponentActionMissingEnv(t *testing.T) {
 	}
 }
 
-func TestNewComponentActionMissingProjectName(t *testing.T) {
+func TestGenerateComponentMissingProjectName(t *testing.T) {
 	workDir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(workDir, ".tipsy.env"), []byte("FOO=bar\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	deps, buf := testDeps(t, workDir)
 
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "entity", Name: "User"})
+	err := NewGenerateEntityAction(deps).Execute(GenerateComponentInput{Name: "User"})
 	if err != ErrReported {
 		t.Fatalf("Execute() error = %v, want ErrReported", err)
 	}
@@ -183,15 +175,15 @@ func TestNewComponentActionMissingProjectName(t *testing.T) {
 	}
 }
 
-func TestNewComponentActionAlreadyExists(t *testing.T) {
+func TestGenerateEntityActionAlreadyExists(t *testing.T) {
 	workDir := scaffoldProject(t)
 	deps, _ := testDeps(t, workDir)
-	if err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "entity", Name: "Order"}); err != nil {
+	if err := NewGenerateEntityAction(deps).Execute(GenerateComponentInput{Name: "Order"}); err != nil {
 		t.Fatal(err)
 	}
 
 	deps, buf := testDeps(t, workDir)
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "entity", Name: "Order"})
+	err := NewGenerateEntityAction(deps).Execute(GenerateComponentInput{Name: "Order"})
 	if err != ErrReported {
 		t.Fatalf("Execute() error = %v, want ErrReported", err)
 	}
@@ -202,14 +194,14 @@ func TestNewComponentActionAlreadyExists(t *testing.T) {
 	}
 }
 
-func TestNewComponentActionMissingProviderContinues(t *testing.T) {
+func TestGenerateRepoActionMissingProviderContinues(t *testing.T) {
 	workDir := scaffoldProject(t)
 	if err := os.Remove(filepath.Join(workDir, "internal", "repo", "provider.go")); err != nil {
 		t.Fatal(err)
 	}
 	deps, buf := testDeps(t, workDir)
 
-	err := NewNewComponentAction(deps).Execute(NewComponentInput{Type: "repo", Name: "Order"})
+	err := NewGenerateRepoAction(deps).Execute(GenerateComponentInput{Name: "Order"})
 	if err != nil {
 		t.Fatalf("partial provider failure should still succeed, got %v", err)
 	}
