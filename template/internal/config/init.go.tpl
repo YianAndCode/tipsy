@@ -15,7 +15,7 @@ import (
 )
 
 // DefaultTimezone is used when app.timezone is empty.
-const DefaultTimezone = "Asia/Shanghai"
+const DefaultTimezone = "UTC"
 
 // NewConfig creates a new Config by reading from a yaml file.
 // It is a wire provider that encapsulates flag parsing and file reading.
@@ -35,16 +35,16 @@ func NewConfig() (*Config, error) {
 		return nil, err
 	}
 
-	if err := ApplyTimezone(cnf.App.Timezone); err != nil {
+	if err := applyTimezone(cnf.App.Timezone); err != nil {
 		return nil, err
 	}
 
 	return &cnf, nil
 }
 
-// ApplyTimezone sets time.Local from an IANA timezone name.
+// applyTimezone sets time.Local from an IANA timezone name.
 // An empty value uses DefaultTimezone. An invalid name returns an error.
-func ApplyTimezone(name string) error {
+func applyTimezone(name string) error {
 	name = strings.TrimSpace(name)
 	if name == "" {
 		name = DefaultTimezone

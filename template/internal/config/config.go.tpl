@@ -6,7 +6,7 @@ type Config struct {
 		Port     int    `yaml:"port"`      // 监听端口
 		LogFile  string `yaml:"log_file"`  // 日志文件
 		LogLevel string `yaml:"log_level"` // 日志级别
-		Timezone string `yaml:"timezone"`  // 进程时区，例如 Asia/Shanghai
+		Timezone string `yaml:"timezone"`  // 进程时区，例如 UTC
 	} `yaml:"app"`
 	Db struct {
 		Host string `yaml:"host"` // 数据库地址

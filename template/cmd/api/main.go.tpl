@@ -8,10 +8,6 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
-
-	_ "time/tzdata"
-
-	"{{ .ProjectName }}/internal/config"
 )
 
 func main() {
@@ -21,10 +17,6 @@ func main() {
 	}
 	defer cleanup()
 	defer app.Logger.Close()
-
-	if err := config.ApplyTimezone(app.Config.App.Timezone); err != nil {
-		panic(fmt.Sprintf("failed to set timezone: %v", err))
-	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
