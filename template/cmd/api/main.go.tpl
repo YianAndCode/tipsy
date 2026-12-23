@@ -52,6 +52,5 @@ func main() {
 		app.Logger.Errorf(ctx, "Server Shutdown: %s", err)
 	}
 
-	cancel()
 	app.Logger.Info(ctx, "Server exiting")
 }
