@@ -1,9 +1,9 @@
 package dto
 
-type SomeMethodRequest struct {
+type {{ .ControllerName }}SomeMethodRequest struct {
 	//
 }
 
-type SomeMethodResponse struct {
+type {{ .ControllerName }}SomeMethodResponse struct {
 	//
 }

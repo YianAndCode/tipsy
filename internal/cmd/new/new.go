@@ -13,13 +13,14 @@ func NewCommand() *cobra.Command {
 		Use:   "new",
 		Short: "Create a new component",
 		Long: `Create a new component for your Gin project.
-	Supported types: entity, repo, controller, middleware, service
+	Supported types: entity, repo, controller, middleware, service, handler
 	For example:
 	  tipsy new entity User
 	  tipsy new repo User
-	  tipsy new controller UserController
+	  tipsy new controller User
 	  tipsy new middleware Auth
-	  tipsy new service UserService`,
+	  tipsy new service User
+	  tipsy new handler User Login`,
 		// cobra 默认只对 root 做未知子命令检查。new 作为子命令时必须自己校验，
 		// 否则未知类型会落到 help。同时让命令可运行，以便参数校验生效。
 		Args: unknownSubcommandArgs,
@@ -33,6 +34,7 @@ func NewCommand() *cobra.Command {
 	cmd.AddCommand(newControllerCommand())
 	cmd.AddCommand(newMiddlewareCommand())
 	cmd.AddCommand(newServiceCommand())
+	cmd.AddCommand(newHandlerCommand())
 	return cmd
 }
 

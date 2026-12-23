@@ -20,13 +20,13 @@ func (c *{{ .ControllerName }}Controller) SomeMethod(ctx *gin.Context) (any, err
 	return c.someMethod(ctx)
 }
 
-func (c *{{ .ControllerName }}Controller) someMethod(ctx *gin.Context) (*dto.SomeMethodResponse, error) {
-	var req dto.SomeMethodRequest
+func (c *{{ .ControllerName }}Controller) someMethod(ctx *gin.Context) (*dto.{{ .ControllerName }}SomeMethodResponse, error) {
+	var req dto.{{ .ControllerName }}SomeMethodRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		return nil, apperr.New(errcode.InvalidParam, apperr.WithMsg("invalid parameter"), apperr.WithErrMsg(err.Error()))
 	}
 
 	// TODO
 
-	return &dto.SomeMethodResponse{}, nil
+	return &dto.{{ .ControllerName }}SomeMethodResponse{}, nil
 }

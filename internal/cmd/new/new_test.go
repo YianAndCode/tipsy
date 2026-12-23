@@ -40,7 +40,7 @@ func TestNewCommandWithoutSubcommandShowsHelp(t *testing.T) {
 		t.Fatalf("Execute() error = %v", err)
 	}
 	out := stdout.String()
-	for _, name := range []string{"entity", "repo", "controller", "middleware", "service"} {
+	for _, name := range []string{"entity", "repo", "controller", "middleware", "service", "handler"} {
 		if !strings.Contains(out, name) {
 			t.Errorf("help missing subcommand %s:\n%s", name, out)
 		}
@@ -106,12 +106,53 @@ func TestNewSubcommandsAreRegistered(t *testing.T) {
 	for _, c := range cmd.Commands() {
 		got[c.Name()] = true
 	}
-	for _, name := range []string{"entity", "repo", "controller", "middleware", "service"} {
+	for _, name := range []string{"entity", "repo", "controller", "middleware", "service", "handler"} {
 		if !got[name] {
 			t.Errorf("missing subcommand %s", name)
 		}
 	}
-	if got["handler"] {
-		t.Error("handler should not be registered yet")
+}
+
+func TestNewHandlerCommandRequiresNames(t *testing.T) {
+	cmd := rootWithNew()
+	cmd.SetArgs([]string{"new", "handler", "User"})
+	if err := cmd.Execute(); err == nil {
+		t.Fatal("expected ExactArgs error")
+	}
+}
+
+func TestNewHandlerCommandCreatesHandler(t *testing.T) {
+	workDir := chdirTemp(t)
+
+	if err := os.WriteFile(".tipsy.env", []byte("TIPSY_PROJECT_NAME=demo-app\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := action.NewCreateAction(action.Deps{WorkDir: workDir}).Execute(action.CreateInput{ProjectName: "demo-app", Flat: true}); err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if err := action.NewGenerateControllerAction(action.Deps{WorkDir: workDir}).Execute(action.GenerateComponentInput{Name: "Invoice"}); err != nil {
+		t.Fatalf("controller: %v", err)
+	}
+
+	cmd := rootWithNew()
+	cmd.SetArgs([]string{"new", "handler", "Invoice", "Create"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+
+	controller, err := os.ReadFile(filepath.Join(workDir, "internal", "controller", "invoice", "invoice_controller.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(controller), "func (c *InvoiceController) Create(") {
+		t.Errorf("controller missing Create handler:\n%s", controller)
+	}
+	dto, err := os.ReadFile(filepath.Join(workDir, "internal", "controller", "dto", "invoice.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(dto), "type InvoiceCreateRequest struct") {
+		t.Errorf("dto missing InvoiceCreateRequest:\n%s", dto)
 	}
 }

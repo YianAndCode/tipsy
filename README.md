@@ -89,6 +89,14 @@ tipsy new middleware <name>
 tipsy new service <name>
 ```
 
+6. Create a new handler on an existing controller:
+
+```bash
+tipsy new handler <ControllerName> <HandlerName>
+```
+
+For example, `tipsy new handler User Login` adds the `Login` method to `UserController` and creates `UserLoginRequest` and `UserLoginResponse`.
+
 Each command will generate the corresponding Go source files with proper structure and basic implementations.
 
 ## License

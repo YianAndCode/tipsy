@@ -80,8 +80,23 @@ func TestGenerateControllerActionCreatesDTO(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(workDir, "internal", "controller", "invoice", "invoice_controller.go")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(workDir, "internal", "controller", "dto", "invoice.go")); err != nil {
+	dtoPath := filepath.Join(workDir, "internal", "controller", "dto", "invoice.go")
+	dto, err := os.ReadFile(dtoPath)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if !strings.Contains(string(dto), "type InvoiceSomeMethodRequest struct") {
+		t.Errorf("dto missing InvoiceSomeMethodRequest:\n%s", dto)
+	}
+	if !strings.Contains(string(dto), "type InvoiceSomeMethodResponse struct") {
+		t.Errorf("dto missing InvoiceSomeMethodResponse:\n%s", dto)
+	}
+	controller, err := os.ReadFile(filepath.Join(workDir, "internal", "controller", "invoice", "invoice_controller.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(controller), "dto.InvoiceSomeMethodRequest") {
+		t.Errorf("controller missing InvoiceSomeMethodRequest:\n%s", controller)
 	}
 	provider, err := os.ReadFile(filepath.Join(workDir, "internal", "controller", "provider.go"))
 	if err != nil {
