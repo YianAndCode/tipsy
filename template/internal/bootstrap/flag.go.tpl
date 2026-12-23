@@ -6,7 +6,7 @@ type Flag struct {
 	Config string
 }
 
-func ParseFlag() *Flag {
+func parseFlag() *Flag {
 	var f Flag
 
 	flag.StringVar(&f.Config, "config", "./config.yaml", "/path/to/config.yaml")

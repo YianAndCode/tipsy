@@ -14,7 +14,7 @@ Before writing code manually, you should use [Tipsy](https://github.com/YianAndC
 
 Whenever you need to create a new module, controller, service, repository, or other components, you should **proactively use `tipsy`** to generate the initial structure rather than creating folders and files manually.
 
-The `tipsy new --help` command lists the available commands:
+The `tipsy new --help` command lists the available subcommands:
 
 ```text
 Create a new component for your Gin project.
@@ -22,16 +22,25 @@ Create a new component for your Gin project.
         For example:
           tipsy new entity User
           tipsy new repo User
-          tipsy new controller UserController
+          tipsy new controller User
           tipsy new middleware Auth
-          tipsy new service UserService
+          tipsy new service User
 
 Usage:
-  tipsy new [type] [name] [flags]
+  tipsy new [command]
+
+Available Commands:
+  controller  Create a new controller
+  entity      Create a new entity
+  middleware  Create a new middleware
+  repo        Create a new repo
+  service     Create a new service
 
 Flags:
   -h, --help   help for new
 ```
+
+Pass the module name only. Tipsy adds the layer suffix, so `tipsy new controller User` creates `UserController`, `tipsy new service User` creates `UserService`, and `tipsy new repo User` creates `UserRepo`.
 
 ### Installation
 
@@ -55,5 +64,5 @@ After scaffolding and writing your code, the project uses a `Makefile` to stream
 
  - `make wire`: Generates dependency injection code using Wire.
  - `make fmt`: Formats the codebase using `go fmt`.
- - `make tidy`: Cleans up the project directory by removing unnecessary files.
+ - `make tidy`: Runs `go mod tidy` to sync module dependencies.
  - `make api`: Builds the API server.

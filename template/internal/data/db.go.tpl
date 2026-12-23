@@ -2,9 +2,11 @@ package data
 
 import (
 	"fmt"
+
 	_ "github.com/go-sql-driver/mysql"
-	"{{ .ProjectName }}/internal/config"
 	"xorm.io/xorm"
+
+	"{{ .ProjectName }}/internal/config"
 )
 
 // NewEngine creates a new xorm.Engine and returns it along with a cleanup function.
