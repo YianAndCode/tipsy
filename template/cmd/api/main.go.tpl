@@ -8,10 +8,17 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"{{ .ProjectName }}/internal/bootstrap"
 )
 
 func main() {
-	app, cleanup, err := initAPIServer()
+	boot, err := bootstrap.Bootstrap()
+	if err != nil {
+		panic(fmt.Sprintf("failed to bootstrap app: %v", err))
+	}
+
+	app, cleanup, err := initAPIServer(boot.Config)
 	if err != nil {
 		panic(fmt.Sprintf("failed to init app: %v", err))
 	}

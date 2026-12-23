@@ -17,13 +17,12 @@ import (
 	"github.com/google/wire"
 )
 
-func initAPIServer() (*Application, func(), error) {
-	// Naming provider sets with suffixes like "Config" or "Log" aids debugging.
+func initAPIServer(cnf *config.Config) (*Application, func(), error) {
+	// Naming provider sets with suffixes like "Log" aids debugging.
 	// If an error occurs, the provider set's name will appear in the error message,
 	// making it easier to quickly identify the source of the problem.
 	panic(wire.Build(
 		appProviderSet,
-		config.ProviderSetConfig,
 		log.ProviderSetLog,
 		data.ProviderSetData,
 		server.ProviderSetServer,
