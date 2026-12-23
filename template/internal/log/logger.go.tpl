@@ -2,11 +2,15 @@ package log
 
 import (
 	"context"
-
-	"{{ .ProjectName }}/internal/config"
-	"{{ .ProjectName }}/internal/contract/constant"
+	"io"
+	"os"
+	"strings"
 
 	"github.com/rs/zerolog"
+
+	"{{ .ProjectName }}/internal/config"
+	"{{ .ProjectName }}/internal/contract"
+	"{{ .ProjectName }}/internal/contract/constant"
 )
 
 type Level uint8
@@ -16,6 +20,7 @@ const (
 	InfoLevel
 	WarnLevel
 	ErrorLevel
+	OffLevel
 )
 
 type Logger struct {
@@ -24,28 +29,70 @@ type Logger struct {
 	level  Level
 }
 
-func NewLogger(cnf *config.Config) *Logger {
-	convertLevel := func(level string) Level {
-		var lv Level = InfoLevel
-		switch level {
-		case "debug":
-			lv = DebugLevel
-		case "info":
-			lv = InfoLevel
-		case "warn":
-			lv = WarnLevel
-		case "error":
-			lv = ErrorLevel
-		}
-		return lv
+var _ contract.Logger = (*Logger)(nil)
+
+func parseLevel(level string) Level {
+	switch strings.ToLower(strings.TrimSpace(level)) {
+	case "debug":
+		return DebugLevel
+	case "info":
+		return InfoLevel
+	case "warn", "warning":
+		return WarnLevel
+	case "error":
+		return ErrorLevel
+	case "off", "none":
+		return OffLevel
+	default:
+		return InfoLevel
 	}
-	fm := NewFileManager(cnf.App.LogFile)
-	logger := zerolog.New(fm).With().Timestamp().Logger()
+}
+
+func toZerologLevel(lv Level) zerolog.Level {
+	switch lv {
+	case DebugLevel:
+		return zerolog.DebugLevel
+	case InfoLevel:
+		return zerolog.InfoLevel
+	case WarnLevel:
+		return zerolog.WarnLevel
+	case ErrorLevel:
+		return zerolog.ErrorLevel
+	case OffLevel:
+		return zerolog.Disabled
+	default:
+		return zerolog.InfoLevel
+	}
+}
+
+// NewLogger initializes a Logger from config.
+// When log_file is set, logs are written to a daily rotated file.
+// Otherwise logs are written to stdout with a console-friendly format.
+func NewLogger(cnf *config.Config) *Logger {
+	lv := parseLevel(cnf.App.LogLevel)
+	zLevel := toZerologLevel(lv)
+
+	var w io.Writer
+	var fm *FileManager
+
+	logFile := strings.TrimSpace(cnf.App.LogFile)
+	if logFile != "" {
+		fm = NewFileManager(logFile)
+		w = fm
+	} else {
+		w = zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: "2006-01-02 15:04:05"}
+	}
+
+	zLogger := zerolog.New(w).
+		Level(zLevel).
+		With().
+		Timestamp().
+		Logger()
 
 	return &Logger{
-		logger: &logger,
+		logger: &zLogger,
 		fm:     fm,
-		level:  convertLevel(cnf.App.LogLevel),
+		level:  lv,
 	}
 }
 
@@ -53,10 +100,10 @@ func (l *Logger) addCtxFields(ctx context.Context, e *zerolog.Event) *zerolog.Ev
 	if ctx == nil {
 		return e
 	}
-	if reqID, ok := ctx.Value(constant.CtxKeyRequestID).(string); ok {
+	if reqID, ok := ctx.Value(constant.CtxKeyRequestID).(string); ok && reqID != "" {
 		e.Str("request_id", reqID)
 	}
-	if uri, ok := ctx.Value(constant.CtxKeyURI).(string); ok {
+	if uri, ok := ctx.Value(constant.CtxKeyURI).(string); ok && uri != "" {
 		e.Str("uri", uri)
 	}
 	return e
@@ -119,5 +166,8 @@ func (l *Logger) Errorf(ctx context.Context, msg string, args ...interface{}) {
 }
 
 func (l *Logger) Close() error {
-	return l.fm.Close()
+	if l.fm != nil {
+		return l.fm.Close()
+	}
+	return nil
 }

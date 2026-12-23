@@ -1,11 +1,11 @@
 package {{ .ControllerName | ToSnakeCase }}
 
 import (
+	"github.com/gin-gonic/gin"
+
 	"{{ .ProjectName }}/internal/contract/constant/errcode"
 	apperr "{{ .ProjectName }}/internal/contract/error"
 	"{{ .ProjectName }}/internal/controller/dto"
-
-	"github.com/gin-gonic/gin"
 )
 
 type {{ .ControllerName }}Controller struct {
@@ -21,9 +21,9 @@ func (c *{{ .ControllerName }}Controller) SomeMethod(ctx *gin.Context) (any, err
 }
 
 func (c *{{ .ControllerName }}Controller) someMethod(ctx *gin.Context) (*dto.SomeMethodResponse, error) {
-	var req dto.SomeMethodReqeust
+	var req dto.SomeMethodRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
-		return nil, apperr.New(errcode.InvalidParam)
+		return nil, apperr.New(errcode.InvalidParam, apperr.WithMsg("invalid parameter"), apperr.WithErrMsg(err.Error()))
 	}
 
 	// TODO

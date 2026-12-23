@@ -1,6 +1,10 @@
 package error
 
-import "{{ .ProjectName }}/internal/contract/constant/errcode"
+import (
+	"fmt"
+
+	"{{ .ProjectName }}/internal/contract/constant/errcode"
+)
 
 var _ error = &AppError{}
 
@@ -14,7 +18,16 @@ type AppError struct {
 }
 
 func (a AppError) Error() string {
-	return a.ErrMsg
+	if a.ErrMsg != "" {
+		return a.ErrMsg
+	}
+	if a.Err != nil {
+		return a.Err.Error()
+	}
+	if a.Msg != "" {
+		return a.Msg
+	}
+	return fmt.Sprintf("error code %d", a.Code)
 }
 
 func (a AppError) Unwrap() error {
@@ -51,6 +64,10 @@ func New(code int, opts ...AppErrorOption) *AppError {
 
 	for _, opt := range opts {
 		opt(err)
+	}
+
+	if err.ErrMsg == "" {
+		err.ErrMsg = err.Error()
 	}
 
 	return err

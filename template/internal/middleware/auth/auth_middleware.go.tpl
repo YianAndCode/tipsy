@@ -14,7 +14,7 @@ func NewAuthMiddleware() *AuthMiddleware {
 	return &AuthMiddleware{}
 }
 
-func (a AuthMiddleware) Auth(c *gin.Context) {
+func (a *AuthMiddleware) Auth(c *gin.Context) {
 	authorization := c.Request.Header.Get("Authorization")
 	if len(authorization) {{ "<" | Safe }} 7 {
 		c.JSON(http.StatusForbidden, gin.H{

@@ -2,9 +2,10 @@ package data
 
 import (
 	"context"
-	"{{ .ProjectName }}/internal/contract/constant"
 
 	"xorm.io/xorm"
+
+	"{{ .ProjectName }}/internal/contract/constant"
 )
 
 // DBFromCtx retrieves the transaction session from the context if it exists,

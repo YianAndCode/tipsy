@@ -1,8 +1,9 @@
 package entity
 
 import (
-	"{{ .ProjectName }}/internal/contract/datatype"
 	"time"
+
+	"{{ .ProjectName }}/internal/contract/datatype"
 )
 
 type User struct {

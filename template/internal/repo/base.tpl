@@ -1,8 +1,9 @@
 package {{ .RepoName | ToSnakeCase }}
 
 import (
-	"{{ .ProjectName }}/internal/data"
 	"xorm.io/xorm"
+
+	"{{ .ProjectName }}/internal/data"
 )
 
 type {{ .RepoName }}Repo struct {

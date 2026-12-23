@@ -2,9 +2,10 @@ package data
 
 import (
 	"context"
-	"{{ .ProjectName }}/internal/contract/constant"
 
 	"xorm.io/xorm"
+
+	"{{ .ProjectName }}/internal/contract/constant"
 )
 
 // Base provides shared database access capabilities for all repositories.

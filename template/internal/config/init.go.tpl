@@ -2,10 +2,11 @@ package config
 
 import (
 	"os"
-	"{{ .ProjectName }}/internal/bootstrap"
 
 	"github.com/google/wire"
 	"gopkg.in/yaml.v3"
+
+	"{{ .ProjectName }}/internal/bootstrap"
 )
 
 // NewConfig creates a new Config by reading from a yaml file.

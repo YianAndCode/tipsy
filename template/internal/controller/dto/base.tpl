@@ -1,6 +1,6 @@
 package dto
 
-type SomeMethodReqeust struct {
+type SomeMethodRequest struct {
 	//
 }
 

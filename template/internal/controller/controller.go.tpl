@@ -3,11 +3,12 @@ package controller
 import (
 	"errors"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
+
 	"{{ .ProjectName }}/internal/contract"
 	"{{ .ProjectName }}/internal/contract/constant/errcode"
 	apperr "{{ .ProjectName }}/internal/contract/error"
-
-	"github.com/gin-gonic/gin"
 )
 
 type ControllerFunc func(*gin.Context) (any, error)
@@ -28,6 +29,9 @@ func Controller(log contract.Logger, controllerFunc ControllerFunc) func(*gin.Co
 			}
 
 			// TODO: 如果 errMsg 为空，则根据 errCode 获取 i18n 文本
+			if errMsg == "" {
+				errMsg = "Something wrong happened"
+			}
 
 			finalResp := Fail(errCode, errMsg)
 			extraErr := errors.Unwrap(err)
@@ -44,22 +48,22 @@ func Controller(log contract.Logger, controllerFunc ControllerFunc) func(*gin.Co
 }
 
 // 响应结构
-type Reponse struct {
+type Response struct {
 	Code int    `json:"code"`
 	Msg  string `json:"msg"`
 	Data any    `json:"data"`
 }
 
-func Succ(data any) *Reponse {
-	return &Reponse{
+func Succ(data any) *Response {
+	return &Response{
 		Code: 0,
 		Msg:  "ok",
 		Data: data,
 	}
 }
 
-func Fail(code int, msg string) *Reponse {
-	return &Reponse{
+func Fail(code int, msg string) *Response {
+	return &Response{
 		Code: code,
 		Msg:  msg,
 		Data: nil,
