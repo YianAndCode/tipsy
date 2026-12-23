@@ -3,6 +3,7 @@ app:
   port: 8080
   log_file: logs/app.log
   log_level: info
+  timezone: Asia/Shanghai
 
 db:
   host: 127.0.0.1
