@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"runtime/debug"
+
+	internalcmd "github.com/YianAndCode/tipsy/internal/cmd"
 )
 
 // 编译时通过 ldflags 注入
@@ -19,7 +21,9 @@ func init() {
 
 func main() {
 	if err := rootCmd.Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		if !internalcmd.IsReported(err) {
+			fmt.Fprintln(os.Stderr, err)
+		}
 		os.Exit(1)
 	}
 }
