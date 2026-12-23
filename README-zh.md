@@ -10,9 +10,17 @@ Tipsy 是一个使用 Go 编写的用于 Gin 框架项目的命令行工具。�
 
 ## 安装
 
+### 使用 `go install`
+
 ```bash
 go install github.com/YianAndCode/tipsy/cmd/tipsy@latest
 ```
+
+### 从 Releases 下载
+
+Linux、macOS 和 Windows 的预编译二进制（amd64 与 arm64）发布在 [Releases](https://github.com/YianAndCode/tipsy/releases) 页面。
+
+下载对应平台的压缩包，解压后将 `tipsy`（Windows 上为 `tipsy.exe`）放到 `PATH` 中即可使用。每个 Release 还提供 `checksums.txt`，其中包含各压缩包的 SHA-256 校验值。
 
 ## 使用方法
 

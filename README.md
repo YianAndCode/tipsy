@@ -10,9 +10,17 @@ Tipsy is a command-line tool written in Go for Gin framework projects. Similar t
 
 ## Installation
 
+### Using `go install`
+
 ```bash
 go install github.com/YianAndCode/tipsy/cmd/tipsy@latest
 ```
+
+### Download from Releases
+
+Prebuilt binaries for Linux, macOS, and Windows on amd64 and arm64 are published on the [Releases](https://github.com/YianAndCode/tipsy/releases) page.
+
+Download the archive that matches your platform, extract it, and place `tipsy` (or `tipsy.exe` on Windows) on your `PATH`. Each release also includes `checksums.txt` with SHA-256 hashes of the archives.
 
 ## Usage
 
