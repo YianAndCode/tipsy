@@ -18,13 +18,14 @@ The `tipsy new --help` command lists the available subcommands:
 
 ```text
 Create a new component for your Gin project.
-        Supported types: entity, repo, controller, middleware, service
+        Supported types: entity, repo, controller, middleware, service, handler
         For example:
           tipsy new entity User
           tipsy new repo User
           tipsy new controller User
           tipsy new middleware Auth
           tipsy new service User
+          tipsy new handler User Login
 
 Usage:
   tipsy new [command]
@@ -32,6 +33,7 @@ Usage:
 Available Commands:
   controller  Create a new controller
   entity      Create a new entity
+  handler     Create a new handler on an existing controller
   middleware  Create a new middleware
   repo        Create a new repo
   service     Create a new service
@@ -41,6 +43,8 @@ Flags:
 ```
 
 Pass the module name only. Tipsy adds the layer suffix, so `tipsy new controller User` creates `UserController`, `tipsy new service User` creates `UserService`, and `tipsy new repo User` creates `UserRepo`.
+
+To add an API method to an existing controller, run `tipsy new handler <ControllerName> <HandlerName>`. For example, `tipsy new handler User Login` adds `UserController.Login` and creates `UserLoginRequest` and `UserLoginResponse` in `internal/controller/dto`.
 
 ### Installation
 

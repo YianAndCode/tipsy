@@ -22,7 +22,7 @@ func init() {
 	rootCmd.SetVersionTemplate("{{.Version}}\n")
 	rootCmd.Long = `Tipsy is a command line interface that helps you work with the gin framework.
 	It can create new gin projects and generate various components like entities,
-	repositories, controllers, middlewares, and services.`
+	repositories, controllers, middlewares, services, and handlers.`
 
 	originalHelpTemplate := rootCmd.HelpTemplate()
 	execPath, _ := os.Executable()

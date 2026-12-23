@@ -89,6 +89,14 @@ tipsy new middleware <name>
 tipsy new service <name>
 ```
 
+6. 在已有控制器上创建新 handler：
+
+```bash
+tipsy new handler <ControllerName> <HandlerName>
+```
+
+例如，`tipsy new handler User Login` 会为 `UserController` 添加 `Login` 方法，并创建 `UserLoginRequest` 与 `UserLoginResponse`。
+
 每个命令都会生成相应的 Go 源文件。
 
 ## 开源许可
